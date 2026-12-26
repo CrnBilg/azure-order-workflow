@@ -6,7 +6,7 @@ The assignment text is written for AWS (Step Functions, Lambda, S3, EventBridge,
 
 > **Why Azure:** in the course forum announcement "About Assignment 3 - Using Azure" (13 December 2026), the instructor allowed Azure Logic Apps and Functions for this assignment and asked for the cost analysis to be explained in the README.
 
-Demo video: https://drive.google.com/file/d/1ErbrFQFKj5ApDKvM9cztajbiGSlh-YyP/view?usp=sharing
+Demo video: https://drive.google.com/file/d/1cxT5133Lzlxz03XauZj_B5jNSRWz00-I/view?usp=sharing
 
 Repository: https://github.com/CrnBilg/azure-order-workflow
 
