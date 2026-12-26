@@ -1,0 +1,8 @@
+[
+  {"id": "P100", "pk": "catalog", "type": "product", "name": "Wireless Mouse", "unitPrice": 25.00, "stock": 100, "active": true},
+  {"id": "P200", "pk": "catalog", "type": "product", "name": "Mechanical Keyboard", "unitPrice": 120.00, "stock": 50, "active": true},
+  {"id": "P300", "pk": "catalog", "type": "product", "name": "USB-C Hub", "unitPrice": 45.00, "stock": 5, "active": true},
+  {"id": "P500", "pk": "catalog", "type": "product", "name": "Laptop 15 inch", "unitPrice": 1200.00, "stock": 10, "active": true},
+  {"id": "P600", "pk": "catalog", "type": "product", "name": "HD Webcam", "unitPrice": 60.00, "stock": 20, "active": true},
+  {"id": "P700", "pk": "catalog", "type": "product", "name": "Limited Edition Headset", "unitPrice": 200.00, "stock": 1, "active": true}
+]

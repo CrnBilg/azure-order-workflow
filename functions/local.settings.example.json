@@ -1,0 +1,13 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "python",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "COSMOS_ENDPOINT": "https://<your-cosmos-account>.documents.azure.com:443/",
+    "COSMOS_KEY": "<copy from: az cosmosdb keys list ... (never commit this file)>",
+    "COSMOS_DATABASE": "orderdb",
+    "STORAGE_CONNECTION_STRING": "<copy from: az storage account show-connection-string ...>",
+    "ORDERS_CONTAINER": "orders",
+    "REPORTS_CONTAINER": "reports"
+  }
+}

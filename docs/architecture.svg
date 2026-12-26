@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980" font-family="Helvetica,Arial,sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker></defs>
+<rect width="1500" height="980" fill="#ffffff"/>
+<text x="30" y="38" font-size="24" font-weight="700" fill="#0f172a">Serverless order processing on Azure: architecture</text>
+<text x="30" y="62" font-size="14" fill="#475569">Trigger path (blue) | Order workflow calls (green) | Reporting path (orange) | Data access (grey dashed)</text>
+<rect x="30" y="100" width="170" height="64" rx="8" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="115.0" y="122" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Customer / test script</text>
+<text x="115.0" y="141" font-size="12" text-anchor="middle" fill="#334155">uploads order JSON</text>
+<rect x="260" y="100" width="210" height="64" rx="8" fill="#dbeafe" stroke="#334155" stroke-width="1.5"/>
+<text x="365.0" y="122" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Blob Storage</text>
+<text x="365.0" y="141" font-size="12" text-anchor="middle" fill="#334155">container: orders/</text>
+<rect x="530" y="100" width="230" height="64" rx="8" fill="#dbeafe" stroke="#334155" stroke-width="1.5"/>
+<text x="645.0" y="122" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Event Grid subscription</text>
+<text x="645.0" y="141" font-size="12" text-anchor="middle" fill="#334155">BlobCreated</text>
+<text x="645.0" y="157" font-size="12" text-anchor="middle" fill="#334155">orders/*.json only</text>
+<rect x="820" y="100" width="260" height="64" rx="8" fill="#dbeafe" stroke="#334155" stroke-width="1.5"/>
+<text x="950.0" y="122" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Logic App: order workflow</text>
+<text x="950.0" y="141" font-size="12" text-anchor="middle" fill="#334155">(Consumption) HTTP request trigger</text>
+<line x1="200" y1="132" x2="260" y2="132" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+<line x1="470" y1="132" x2="530" y2="132" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+<text x="500.0" y="126.0" font-size="12" text-anchor="middle" fill="#1d4ed8">event</text>
+<line x1="760" y1="132" x2="820" y2="132" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+<text x="790.0" y="126.0" font-size="12" text-anchor="middle" fill="#1d4ed8">webhook</text>
+<rect x="30" y="200" width="1040" height="470" rx="12" fill="#f0fdf4" stroke="#15803d" stroke-dasharray="4 4"/>
+<text x="46" y="224" font-size="14" font-weight="700" fill="#15803d">Order workflow (Logic App) - Scope_Try, Scope_Catch = Catch</text>
+<rect x="50" y="250" width="200" height="62" rx="8" fill="#dcfce7" stroke="#334155" stroke-width="1.5"/>
+<text x="150.0" y="272" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">1 ReadAndValidate</text>
+<text x="150.0" y="291" font-size="12" text-anchor="middle" fill="#334155">read blob, validate</text>
+<text x="150.0" y="307" font-size="12" text-anchor="middle" fill="#334155">create order (dup check)</text>
+<rect x="300" y="250" width="170" height="62" rx="8" fill="#fef9c3" stroke="#334155" stroke-width="1.5"/>
+<text x="385.0" y="272" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Choice: valid? dup?</text>
+<text x="385.0" y="291" font-size="12" text-anchor="middle" fill="#334155">invalid -&gt; Reject</text>
+<text x="385.0" y="307" font-size="12" text-anchor="middle" fill="#334155">duplicate -&gt; stop</text>
+<rect x="520" y="236" width="230" height="50" rx="8" fill="#dcfce7" stroke="#334155" stroke-width="1.5"/>
+<text x="635.0" y="258" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">2a CheckCustomer</text>
+<text x="635.0" y="277" font-size="12" text-anchor="middle" fill="#334155">Parallel branch A</text>
+<rect x="520" y="298" width="230" height="62" rx="8" fill="#dcfce7" stroke="#334155" stroke-width="1.5"/>
+<text x="635.0" y="320" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">2b For each: CheckInventory</text>
+<text x="635.0" y="339" font-size="12" text-anchor="middle" fill="#334155">Parallel branch B (Map over items)</text>
+<rect x="800" y="250" width="240" height="62" rx="8" fill="#fef9c3" stroke="#334155" stroke-width="1.5"/>
+<text x="920.0" y="272" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Choice: eligible &amp; in stock?</text>
+<text x="920.0" y="291" font-size="12" text-anchor="middle" fill="#334155">no -&gt; RejectOrder + notify</text>
+<rect x="50" y="400" width="200" height="62" rx="8" fill="#dcfce7" stroke="#334155" stroke-width="1.5"/>
+<text x="150.0" y="422" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">3 CalculateTotal</text>
+<text x="150.0" y="441" font-size="12" text-anchor="middle" fill="#334155">prices from DB, 10% &gt; $500,</text>
+<text x="150.0" y="457" font-size="12" text-anchor="middle" fill="#334155">+$15 express, freeze prices</text>
+<rect x="300" y="400" width="200" height="62" rx="8" fill="#dcfce7" stroke="#334155" stroke-width="1.5"/>
+<text x="400.0" y="422" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">4 ProcessPayment</text>
+<text x="400.0" y="441" font-size="12" text-anchor="middle" fill="#334155">retry 503 (backoff), 402 = stop</text>
+<text x="400.0" y="457" font-size="12" text-anchor="middle" fill="#334155">idempotent by orderId</text>
+<rect x="550" y="400" width="200" height="62" rx="8" fill="#fef9c3" stroke="#334155" stroke-width="1.5"/>
+<text x="650.0" y="422" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Choice: paid?</text>
+<text x="650.0" y="441" font-size="12" text-anchor="middle" fill="#334155">no -&gt; RejectOrder (+refund)</text>
+<rect x="800" y="400" width="240" height="62" rx="8" fill="#dcfce7" stroke="#334155" stroke-width="1.5"/>
+<text x="920.0" y="422" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">5 ConfirmAndUpdateInventory</text>
+<text x="920.0" y="441" font-size="12" text-anchor="middle" fill="#334155">atomic batch: stock &gt;= qty</text>
+<text x="920.0" y="457" font-size="12" text-anchor="middle" fill="#334155">+ deduction marker</text>
+<rect x="50" y="510" width="230" height="62" rx="8" fill="#dcfce7" stroke="#334155" stroke-width="1.5"/>
+<text x="165.0" y="532" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">6 SendNotification</text>
+<text x="165.0" y="551" font-size="12" text-anchor="middle" fill="#334155">retry; failure handled,</text>
+<text x="165.0" y="567" font-size="12" text-anchor="middle" fill="#334155">payment never repeated</text>
+<rect x="320" y="510" width="230" height="62" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+<text x="435.0" y="532" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Terminate</text>
+<text x="435.0" y="551" font-size="12" text-anchor="middle" fill="#334155">Succeeded = CONFIRMED / REJECTED</text>
+<text x="435.0" y="567" font-size="12" text-anchor="middle" fill="#334155">Failed = technical error</text>
+<rect x="580" y="510" width="460" height="62" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+<text x="810.0" y="532" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Scope_Catch (on any unhandled failure)</text>
+<text x="810.0" y="551" font-size="12" text-anchor="middle" fill="#334155">Filter failed actions -&gt; RejectOrder (refund or NEEDS_REVIEW)</text>
+<text x="810.0" y="567" font-size="12" text-anchor="middle" fill="#334155">-&gt; SendNotification -&gt; Terminate Failed</text>
+<line x1="250" y1="281" x2="300" y2="281" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="470" y1="270" x2="520" y2="261" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="470" y1="292" x2="520" y2="329" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="750" y1="261" x2="800" y2="275" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="750" y1="329" x2="800" y2="295" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="920" y1="312" x2="920" y2="375" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="920" y1="375" x2="150" y2="375" stroke="#15803d" stroke-width="2"/>
+<line x1="150" y1="375" x2="150" y2="400" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="250" y1="431" x2="300" y2="431" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="500" y1="431" x2="550" y2="431" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="750" y1="431" x2="800" y2="431" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="920" y1="462" x2="920" y2="490" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="920" y1="490" x2="165" y2="490" stroke="#15803d" stroke-width="2"/>
+<line x1="165" y1="490" x2="165" y2="510" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<line x1="280" y1="541" x2="320" y2="541" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1130" y="100" width="330" height="64" rx="8" fill="#fae8ff" stroke="#334155" stroke-width="1.5"/>
+<text x="1295.0" y="122" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Azure Functions app (Flex Consumption)</text>
+<text x="1295.0" y="141" font-size="12" text-anchor="middle" fill="#334155">9 independent HTTP functions (Python)</text>
+<rect x="1130" y="200" width="330" height="300" rx="8" fill="#fdf4ff" stroke="#334155" stroke-width="1.5"/>
+<text x="1295.0" y="222" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a"></text>
+<text x="1150" y="228" font-size="13" fill="#581c87">1. ReadAndValidate</text>
+<text x="1150" y="256" font-size="13" fill="#581c87">2. CheckCustomer</text>
+<text x="1150" y="284" font-size="13" fill="#581c87">3. CheckInventory</text>
+<text x="1150" y="312" font-size="13" fill="#581c87">4. CalculateTotal</text>
+<text x="1150" y="340" font-size="13" fill="#581c87">5. ProcessPayment (simulated)</text>
+<text x="1150" y="368" font-size="13" fill="#581c87">6. ConfirmAndUpdateInventory</text>
+<text x="1150" y="396" font-size="13" fill="#581c87">7. SendNotification (simulated)</text>
+<text x="1150" y="424" font-size="13" fill="#581c87">8. RejectOrder (compensation)</text>
+<text x="1150" y="452" font-size="13" fill="#581c87">9. GenerateReport</text>
+<line x1="1080" y1="132" x2="1130" y2="132" stroke="#15803d" stroke-width="2" marker-end="url(#a)"/>
+<text x="1105" y="124" font-size="12" text-anchor="middle" fill="#15803d">HTTP</text>
+<line x1="1070" y1="400" x2="1130" y2="380" stroke="#15803d" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<rect x="300" y="720" width="330" height="100" rx="8" fill="#e0f2fe" stroke="#334155" stroke-width="1.5"/>
+<text x="465.0" y="742" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Cosmos DB (NoSQL, free tier)</text>
+<text x="465.0" y="761" font-size="12" text-anchor="middle" fill="#334155">containers: customers, products, orders</text>
+<text x="465.0" y="777" font-size="12" text-anchor="middle" fill="#334155">order items store the unit price</text>
+<text x="465.0" y="793" font-size="12" text-anchor="middle" fill="#334155">at purchase time</text>
+<rect x="700" y="720" width="240" height="100" rx="8" fill="#dbeafe" stroke="#334155" stroke-width="1.5"/>
+<text x="820.0" y="742" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Blob Storage</text>
+<text x="820.0" y="761" font-size="12" text-anchor="middle" fill="#334155">container: reports/</text>
+<text x="820.0" y="777" font-size="12" text-anchor="middle" fill="#334155">summary-YYYYMMDDTHHMMZ.json</text>
+<line x1="1130" y1="470" x2="630" y2="770" stroke="#64748b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="930" y="640" font-size="12" text-anchor="middle" fill="#64748b">read / write</text>
+<line x1="1200" y1="500" x2="940" y2="760" stroke="#c2410c" stroke-width="2" marker-end="url(#a)"/>
+<text x="1120" y="640" font-size="12" text-anchor="middle" fill="#c2410c">report JSON</text>
+<rect x="1130" y="560" width="330" height="70" rx="8" fill="#ffedd5" stroke="#334155" stroke-width="1.5"/>
+<text x="1295.0" y="582" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Logic App: report workflow</text>
+<text x="1295.0" y="601" font-size="12" text-anchor="middle" fill="#334155">Recurrence: 5 min (demo), daily 23:00 (production)</text>
+<line x1="1295" y1="560" x2="1295" y2="500" stroke="#c2410c" stroke-width="2" marker-end="url(#a)"/>
+<text x="1295" y="533" font-size="12" text-anchor="middle" fill="#c2410c">HTTP: GenerateReport</text>
+<rect x="30" y="860" width="1430" height="90" rx="8" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+<text x="745.0" y="882" font-size="14" font-weight="700" text-anchor="middle" fill="#0f172a">Monitoring</text>
+<text x="745.0" y="901" font-size="12" text-anchor="middle" fill="#334155">Logic Apps run history (per-action status, inputs/outputs, retries)  </text>
+<text x="745.0" y="917" font-size="12" text-anchor="middle" fill="#334155">  Application Insights / Azure Monitor logs for Functions  </text>
+<text x="745.0" y="933" font-size="12" text-anchor="middle" fill="#334155">  Event Grid delivery metrics</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkYzdjYWZiNi0wOGViLTQzM2EtYTE3OS0zMjMyNjFlMGI4M2UAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHehx0XQJaxW+JTZbYNs5CEAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjM2IyMWM1ZC1mYzFkLTQ0M2MtYTljMi1lYjVmMTY1YjEzNzhscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoh9nWNRad7Nf10diTD58QOwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggIoNFhZ5ggNbm2Ea+rPnufArmrbADvpXG6CrM1oWeaNikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOLnEzzKIXNyjqsQCgwvhZMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKU2IDmHE8z/Ek1Sd3r/23dpgPrhXxRZu1ywpw4hRfWLZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTS7Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmRjN2NhZmI2LTA4ZWItNDMzYS1hMTc5LTMyMzI2MWUwYjgzZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmIxZGI5YmQwLWI3MDgtNDRhYS1hMmExLTU3Y2I5M2YzMDAzNnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAig0WFnmCA1ubYRr6s+e58CuatsAO+lcboKszWhZ5o2KJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggYNMKAKxsP6G90ZDmfrLeyhHrjaNFOG7rmpmxFczEeB+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggt+XWd2RF53Bvpu1/FK2q4WD43hFWs7BidmmPlussx250Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBl9e50wtpdHffbtJoPvNeXoMljkMMv36WAipl4wI+7JA8pPWJCB55MUR660IQhIbaXITvlArx7zoc+miLkzN0E=</c2pa:manifest></metadata></svg>

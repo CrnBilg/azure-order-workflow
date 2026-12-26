@@ -1,0 +1,12 @@
+{
+  "_comment": "Production schedule: daily at 23:00 Istanbul time. Replace the Recurrence trigger of workflows/report.workflow.json with this one and set the parameter reportWindowMinutes to 1440.",
+  "Recurrence": {
+    "type": "Recurrence",
+    "recurrence": {
+      "frequency": "Day",
+      "interval": 1,
+      "timeZone": "Turkey Standard Time",
+      "schedule": { "hours": [ 23 ], "minutes": [ 0 ] }
+    }
+  }
+}

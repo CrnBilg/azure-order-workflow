@@ -1,0 +1,6 @@
+[
+  {"id": "CUST-101", "type": "customer", "name": "Ayşe Yılmaz", "email": "ayse@example.com", "eligibilityStatus": "ACTIVE"},
+  {"id": "CUST-102", "type": "customer", "name": "Mehmet Demir", "email": "mehmet@example.com", "eligibilityStatus": "ACTIVE"},
+  {"id": "CUST-103", "type": "customer", "name": "Zeynep Kaya", "email": "zeynep@example.com", "eligibilityStatus": "ACTIVE"},
+  {"id": "CUST-999", "type": "customer", "name": "Blocked Customer", "email": "blocked@example.com", "eligibilityStatus": "BLOCKED"}
+]

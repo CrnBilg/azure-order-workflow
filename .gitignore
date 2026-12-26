@@ -1,0 +1,11 @@
+local.settings.json
+.env
+scripts/.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.zip
+.python_packages/
+.azure/
+*.mp4
