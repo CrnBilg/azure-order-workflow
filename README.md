@@ -6,6 +6,10 @@ The assignment text is written for AWS (Step Functions, Lambda, S3, EventBridge,
 
 > **Why Azure:** in the course forum announcement "About Assignment 3 - Using Azure" (13 December 2026), the instructor allowed Azure Logic Apps and Functions for this assignment and asked for the cost analysis to be explained in the README.
 
+Demo video: https://drive.google.com/file/d/1ErbrFQFKj5ApDKvM9cztajbiGSlh-YyP/view?usp=sharing
+
+Repository: https://github.com/CrnBilg/azure-order-workflow
+
 | AWS (assignment text) | Azure (this project) |
 |---|---|
 | Lambda | Azure Functions (Python, Flex Consumption plan), 9 independent HTTP functions |
@@ -19,7 +23,7 @@ The assignment text is written for AWS (Step Functions, Lambda, S3, EventBridge,
 | SQS (question 4) | Service Bus queue |
 
 > **Status of this repository:** deployed and tested on Azure (Azure for Students, Sweden Central) on 2026-12-17. All mandatory scenarios T1-T11 and the extra cases X1-X3 passed
-> (see [docs/test-results.md](docs/test-results.md)). The `.txt` filter check (X4) passed on 2026-12-26. Business rules also have unit tests (`cd functions && python -m pytest`).
+> (see [docs/test-results.md](docs/test-results.md)). The `.txt` filter check (X4) passed on 2026-12-26. The 202 response to Event Grid (`Respond_Accepted`) was added after the first deployment. Business rules also have unit tests (`cd functions && python -m pytest`).
 
 ## Contents
 1. [Application overview](#1-application-overview) | 2. [Architecture](#2-system-architecture) | 3. [Workflows](#3-workflow-descriptions) | 4. [Database](#4-database-design-and-selection)
@@ -338,13 +342,8 @@ Prices are approximate (the Logic Apps pricing page could not be read automatica
 | Blob Storage | Standard LRS | none | a few KB of files | well under $0.01 |
 | Event Grid | system topic events | first 100,000 operations per month | about 100 events | **$0** |
 | Application Insights | with Function App | about 5 GB ingestion per month | MBs | **$0** |
-| **Measured total** | Cost Management, resource group `ordflow-sc-rg` | n/a | 2026-12-17 to `<END DATE>` | **`<MEASURED COST AND CURRENCY>`** (actual cost) |
+| **Measured total** | Cost Management, resource group `ordflow-sc-rg` | n/a | 2026-12-17 to 2026-12-26 | **$0.43 USD** (actual cost) |
 
-<!-- TODO before submission: fill the two <...> placeholders above, then delete this comment.
-Azure portal > Resource groups > ordflow-sc-rg > Cost Management > Cost analysis. Set the date range to start on 2026-12-17,
-check that the view shows actual cost, and copy the total with its currency. Group by "Service name" to see the split.
-Usage appears with a delay (allow a day), so read the value before deleting the resource group and take a screenshot. -->
-
-**Total for the whole assignment: roughly $0.1-0.5, covered by the Azure for Students credit.** The one cost that grows by itself is the Recurrence trigger every 5 minutes (about 8,600 runs per month) if you leave it enabled:
+**Measured total for the assignment: $0.43 USD (Azure Cost Management, actual cost, 2026-12-17 to 2026-12-26), covered by the Azure for Students credit.** The one cost that grows by itself is the Recurrence trigger every 5 minutes (about 8,600 runs per month) if you leave it enabled:
 about $1-2 per month, so run `scripts/teardown.sh disable` after recording. For comparison, the AWS version would use Step Functions Standard (about $0.025 per 1,000 state transitions), Lambda, S3, EventBridge and DynamoDB, with small but non-zero cost, the reason the instructor allowed Azure.
 Production at 100,000 orders per hour would be dominated by Logic Apps actions (3 million actions/hour at $0.000025 = about $75/hour on Consumption), which is why the question-1 answer recommends Logic Apps Standard or a function-based orchestration at that scale.
